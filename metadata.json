@@ -1,0 +1,4 @@
+{
+  "name": "FactoryTwin",
+  "description": "Real-time 3D AS/RS Smart Factory Digital Twin dashboard with PostgreSQL, Drizzle ORM, Socket.IO telemetry, separated auth, and Swagger API docs."
+}
