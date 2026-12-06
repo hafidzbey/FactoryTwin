@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { FileCode2, Lock, ShieldCheck, UserPlus } from 'lucide-react';
 import type { AuthUser } from '../types/dashboard';
+import { DEMO_EMAIL, DEMO_PASSWORD, DEMO_TOKEN, DEMO_USER } from '../lib/demoData';
 
 interface AuthGateProps {
   onAuthenticated: (token: string, user: AuthUser) => void;
@@ -28,8 +29,19 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
       .catch(() => setHasUsers(true));
   }, []);
 
+  const loginAsDemo = () => onAuthenticated(DEMO_TOKEN, DEMO_USER);
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    // Frontend-only demo account: bypasses backend, shows labeled sample data.
+    if (
+      mode === 'login' &&
+      identifier.trim().toLowerCase() === DEMO_EMAIL &&
+      password === DEMO_PASSWORD
+    ) {
+      loginAsDemo();
+      return;
+    }
     setSubmitting(true);
     setError(null);
 
@@ -216,6 +228,22 @@ export function AuthGate({ onAuthenticated }: AuthGateProps) {
                 ? 'Enter Digital Twin Console'
                 : 'Register & Enter Console'}
           </button>
+
+          <div className="px-3 py-2.5 bg-cyan-950/60 border border-cyan-500/40 rounded-[3px] text-[12px] text-cyan-100 space-y-2">
+            <div>
+              Demo account: demo@factorytwin.local / demo1234
+              <span className="block text-[11px] text-cyan-200/80">
+                One click, no registration — explores the console with labeled sample data.
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={loginAsDemo}
+              className="w-full py-2 text-[12px] font-semibold bg-cyan-700 hover:bg-cyan-600 text-white border border-cyan-400/60 rounded-[3px] transition-colors"
+            >
+              Log in as Demo
+            </button>
+          </div>
 
           <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between text-[11px] text-slate-400">
             <span>External ingest uses X-API-Key</span>

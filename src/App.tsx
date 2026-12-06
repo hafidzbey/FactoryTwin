@@ -20,6 +20,7 @@ import {
 } from './components/FactoryIcons';
 import { SectionHeader } from './components/SectionHeader';
 import { TopHeader } from './components/TopHeader';
+import { DEMO_TOKEN, makeDemoState } from './lib/demoData';
 import type {
   AuthUser,
   DashboardPeriod,
@@ -45,6 +46,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [socketConnected, setSocketConnected] = useState(false);
 
+  const isDemo = token === DEMO_TOKEN;
   const socketRef = useRef<Socket | null>(null);
   const periodRef = useRef<DashboardPeriod>(period);
   periodRef.current = period;
@@ -99,6 +101,13 @@ export default function App() {
 
   // Connect Socket.IO when authenticated
   useEffect(() => {
+    if (token === DEMO_TOKEN) {
+      // Frontend-only demo: labeled sample data, no backend/socket calls.
+      setState(makeDemoState(periodRef.current));
+      setSocketConnected(false);
+      setLoading(false);
+      return;
+    }
     if (!token) {
       if (socketRef.current) {
         socketRef.current.disconnect();
@@ -162,6 +171,10 @@ export default function App() {
 
   const handlePeriodChange = (nextPeriod: DashboardPeriod) => {
     setPeriod(nextPeriod);
+    if (isDemo) {
+      setState(makeDemoState(nextPeriod));
+      return;
+    }
     if (socketRef.current?.connected) {
       socketRef.current.emit('dashboard:subscribe', nextPeriod);
     }
@@ -171,6 +184,12 @@ export default function App() {
   };
 
   const handleLogout = async () => {
+    if (isDemo) {
+      setToken(null);
+      setUser(null);
+      setState(null);
+      return;
+    }
     try {
       await fetch('/api/auth/logout', {
         method: 'POST',
@@ -233,9 +252,14 @@ export default function App() {
       <TopHeader
         user={user}
         socketConnected={socketConnected}
-        onOpenApiKeys={() => setShowApiKeysModal(true)}
+        onOpenApiKeys={() => { if (!isDemo) setShowApiKeysModal(true); }}
         onLogout={handleLogout}
       />
+      {isDemo ? (
+        <div className="px-4 py-1.5 text-center text-[11px] bg-cyan-950 border-b border-cyan-500/40 text-cyan-100">
+          Demo mode — labeled sample data only (demo@factorytwin.local). Real operator login is unchanged.
+        </div>
+      ) : null}
 
       {/* Main Responsive Canvas */}
       <main className="relative flex-1 w-full xl:overflow-hidden xl:-mt-[16px]">
