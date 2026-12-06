@@ -4,6 +4,8 @@
 
 **Real-Time 3D AS/RS Warehouse & Industrial Telemetry Platform**
 
+**Live Demo:** https://factorytwin-green.vercel.app (frontend demo with sample data; demo account on login page where shown)
+
 ![React](https://img.shields.io/badge/React-19-149ECA?style=for-the-badge&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-WebGL_3D-040914?style=for-the-badge&logo=threedotjs&logoColor=white)
